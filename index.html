@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis Vacaciones // Blog</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #1a1b2e;
+      --bg2:       #16213e;
+      --bg3:       #0f3460;
+      --panel:     #1f2335;
+      --border:    #292e42;
+      --fg:        #c0caf5;
+      --fg-dim:    #565f89;
+      --fg-muted:  #3b4261;
+      --cyan:      #7dcfff;
+      --blue:      #7aa2f7;
+      --purple:    #bb9af7;
+      --pink:      #f7768e;
+      --orange:    #ff9e64;
+      --yellow:    #e0af68;
+      --green:     #9ece6a;
+      --teal:      #2ac3de;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: .4;
+    }
+
+    /* ── GRID BACKGROUND ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--fg-muted) 1px, transparent 1px),
+        linear-gradient(90deg, var(--fg-muted) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: .07;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 60px 0 40px;
+      text-align: center;
+    }
+
+    .header-tag {
+      font-size: 11px;
+      letter-spacing: .2em;
+      color: var(--purple);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      opacity: .8;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 7vw, 5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--blue) 40%, var(--purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -.02em;
+    }
+
+    .header-sub {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--fg-dim);
+      letter-spacing: .08em;
+    }
+
+    .header-sub span { color: var(--green); }
+
+    /* ── TERMINAL WINDOW ── */
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--border);
+      border-radius: 10px 10px 0 0;
+      padding: 10px 16px;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: var(--pink); }
+    .dot-y { background: var(--yellow); }
+    .dot-g { background: var(--green); }
+    .terminal-title { margin-left: 8px; font-size: 11px; color: var(--fg-dim); }
+
+    /* ── MAIN CONTAINER ── */
+    .container {
+      position: relative;
+      z-index: 5;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ── INTRO BLOCK ── */
+    .intro-block {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 56px;
+      animation: fadeUp .6s ease both;
+    }
+
+    .intro-body {
+      padding: 24px 28px;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--fg-dim);
+    }
+
+    .intro-body .prompt { color: var(--green); margin-right: 8px; }
+    .intro-body .cmd   { color: var(--cyan); }
+    .intro-body .out   { color: var(--fg); }
+
+    /* ── SECTION TITLE ── */
+    .section-label {
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--fg-dim);
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── CARDS ── */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      transition: transform .25s ease, box-shadow .25s ease;
+      animation: fadeUp .5s ease both;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+
+    /* accent bar */
+    .card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      border-radius: 14px 0 0 14px;
+    }
+
+    .card.c1::before { background: var(--orange); }
+    .card.c2::before { background: var(--blue); }
+    .card.c3::before { background: var(--purple); }
+    .card.c4::before { background: var(--green); }
+    .card.c5::before { background: var(--pink); }
+
+    .card-inner {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 0;
+    }
+
+    /* icon column */
+    .card-icon-col {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 28px 0 28px 20px;
+    }
+
+    .icon-bubble {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .c1 .icon-bubble { background: rgba(255,158,100,.12); }
+    .c2 .icon-bubble { background: rgba(122,162,247,.12); }
+    .c3 .icon-bubble { background: rgba(187,154,247,.12); }
+    .c4 .icon-bubble { background: rgba(158,206,106,.12); }
+    .c5 .icon-bubble { background: rgba(247,118,142,.12); }
+
+    /* content column */
+    .card-content {
+      padding: 24px 28px 24px 20px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-num {
+      font-size: 10px;
+      color: var(--fg-muted);
+      letter-spacing: .1em;
+    }
+
+    .card-tag {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .c1 .card-tag { background: rgba(255,158,100,.15); color: var(--orange); }
+    .c2 .card-tag { background: rgba(122,162,247,.15); color: var(--blue); }
+    .c3 .card-tag { background: rgba(187,154,247,.15); color: var(--purple); }
+    .c4 .card-tag { background: rgba(158,206,106,.15); color: var(--green); }
+    .c5 .card-tag { background: rgba(247,118,142,.15); color: var(--pink); }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--fg);
+      margin-bottom: 10px;
+      letter-spacing: -.01em;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--fg-dim);
+    }
+
+    .card-desc em {
+      font-style: normal;
+      color: var(--cyan);
+    }
+
+    /* inline code snippets */
+    .card-code {
+      margin-top: 16px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 11.5px;
+      color: var(--fg-dim);
+      line-height: 1.6;
+    }
+
+    .kw  { color: var(--purple); }
+    .fn  { color: var(--blue); }
+    .str { color: var(--green); }
+    .cmt { color: var(--fg-muted); font-style: italic; }
+    .num { color: var(--orange); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding: 0 0 48px;
+      font-size: 11px;
+      color: var(--fg-muted);
+      letter-spacing: .1em;
+    }
+
+    footer span { color: var(--pink); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:nth-child(1) { animation-delay: .05s; }
+    .card:nth-child(2) { animation-delay: .12s; }
+    .card:nth-child(3) { animation-delay: .19s; }
+    .card:nth-child(4) { animation-delay: .26s; }
+    .card:nth-child(5) { animation-delay: .33s; }
+
+    /* ── NAV DOTS ── */
+    .nav-dots {
+      position: fixed;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 100;
+    }
+
+    .nav-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--fg-muted);
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+
+    .nav-dot:hover { background: var(--cyan); transform: scale(1.5); }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--fg-dim); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV DOTS -->
+  <nav class="nav-dots" aria-label="Navegación rápida">
+    <div class="nav-dot" title="Restaurantes" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'})"></div>
+    <div class="nav-dot" title="Dormir"        onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'})"></div>
+    <div class="nav-dot" title="Fortnite"      onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'})"></div>
+    <div class="nav-dot" title="Fútbol"        onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'})"></div>
+    <div class="nav-dot" title="Llamadas"      onclick="document.getElementById('s5').scrollIntoView({behavior:'smooth'})"></div>
+  </nav>
+
+  <!-- HEADER -->
+  <header>
+    <p class="header-tag">// vacaciones.log</p>
+    <h1>Mis Vacaciones</h1>
+    <p class="header-sub">Un blog de lo que pasó &nbsp;·&nbsp; <span>v1.0.0</span></p>
+  </header>
+
+  <main class="container">
+
+    <!-- INTRO TERMINAL -->
+    <div class="intro-block">
+      <div class="terminal-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="terminal-title">~ vacaciones.sh</span>
+      </div>
+      <div class="intro-body">
+        <div><span class="prompt">$</span><span class="cmd">git log --oneline --all</span></div>
+        <div style="margin-top:10px; color: var(--fg-muted)">
+          <span style="color:var(--yellow)">a3f92c1</span> feat: comer en todos los restaurantes del barrio<br>
+          <span style="color:var(--yellow)">b71de4a</span> fix: dormir hasta el mediodía como se debe<br>
+          <span style="color:var(--yellow)">c09aa2f</span> perf: optimizar K/D en Fortnite sin salir de casa<br>
+          <span style="color:var(--yellow)">d82c310</span> feat: goles y sudor en la cancha de siempre<br>
+          <span style="color:var(--yellow)">e14b56d</span> chore: llamadas infinitas con los cuates
+        </div>
+        <div style="margin-top:12px"><span class="prompt">$</span><span class="cmd">cat README.md</span></div>
+        <div style="margin-top:8px" class="out">
+          Estas fueron mis vacaciones. Sin plan, sin horario, puro vibes. Aquí el registro.
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION LABEL -->
+    <p class="section-label">// posts del blog</p>
+
+    <div class="cards">
+
+      <!-- 01 RESTAURANTES -->
+      <article class="card c1" id="s1">
+        <div class="card-inner">
+          <div class="card-icon-col">
+            <div class="icon-bubble">🍜</div>
+          </div>
+          <div class="card-content">
+            <div class="card-meta">
+              <span class="card-num">#01</span>
+              <span class="card-tag">foodie mode</span>
+            </div>
+            <h2 class="card-title">Restaurantes</h2>
+            <p class="card-desc">
+              Mi misión principal: probar todo lo que no como en el día a día.
+              Tacos, sushi, pasta, y de paso algún postre que <em>técnicamente no debería</em>
+              haber pedido pero obvio sí pedí. El menú era la única hoja de ruta que importaba.
+              Sin presupuesto fijo, solo ganas.
+            </p>
+            <div class="card-code">
+              <span class="kw">const</span> platos <span class="kw">=</span> [<span class="str">"tacos al pastor"</span>, <span class="str">"ramen"</span>, <span class="str">"tiramisú"</span>];<br>
+              <span class="cmt">// sin arrepentimientos, solo calorías</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02 DORMIR -->
+      <article class="card c2" id="s2">
+        <div class="card-inner">
+          <div class="card-icon-col">
+            <div class="icon-bubble">😴</div>
+          </div>
+          <div class="card-content">
+            <div class="card-meta">
+              <span class="card-num">#02</span>
+              <span class="card-tag">modo AFK</span>
+            </div>
+            <h2 class="card-title">Dormir</h2>
+            <p class="card-desc">
+              No hay nada más lujoso que apagar la alarma, darle la vuelta a la almohada y
+              volver a caer en el vacío. Dormí como si el sueño se fuera a acabar el año que
+              viene. <em>12 horas el primer día</em>, récord personal que defiendo con orgullo.
+              El cuerpo lo necesitaba y yo no me opuse.
+            </p>
+            <div class="card-code">
+              <span class="kw">while</span> (<span class="fn">isVacation</span>()) {<br>
+              &nbsp;&nbsp;<span class="fn">sleep</span>(<span class="num">Infinity</span>); <span class="cmt">// no hay errores aquí</span><br>
+              }
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 03 FORTNITE -->
+      <article class="card c3" id="s3">
+        <div class="card-inner">
+          <div class="card-icon-col">
+            <div class="icon-bubble">🎮</div>
+          </div>
+          <div class="card-content">
+            <div class="card-meta">
+              <span class="card-num">#03</span>
+              <span class="card-tag">no-life certified</span>
+            </div>
+            <h2 class="card-title">Jugar Fortnite</h2>
+            <p class="card-desc">
+              Vacaciones sin controlador en mano no son vacaciones. Me metí al lobby como si
+              tuviera algo que demostrar. Algunas victorias épicas, algunas muertes que
+              <em>definitivamente fueron lag</em> y no mi culpa. Las horas pasaron solas y el
+              hambre fue lo único que me hizo pausar.
+            </p>
+            <div class="card-code">
+              <span class="cmt">// registro de sesión</span><br>
+              <span class="kw">let</span> victorias <span class="kw">=</span> <span class="num">7</span>;<br>
+              <span class="kw">let</span> excusas   <span class="kw">=</span> <span class="num">43</span>; <span class="cmt">// era lag, juro</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 04 FÚTBOL -->
+      <article class="card c4" id="s4">
+        <div class="card-inner">
+          <div class="card-icon-col">
+            <div class="icon-bubble">⚽</div>
+          </div>
+          <div class="card-content">
+            <div class="card-meta">
+              <span class="card-num">#04</span>
+              <span class="card-tag">skill issue: no</span>
+            </div>
+            <h2 class="card-title">Jugar Fútbol</h2>
+            <p class="card-desc">
+              Salir de casa fue la parte difícil, pero una vez en la cancha la cosa fluyó sola.
+              Corrimos, discutimos si fue falta o no fue falta, y al final nadie recordó el marcador
+              pero todos se fueron sudados y contentos. <em>Clásico.</em> Mi pierna izquierda
+              sigue siendo decorativa, pero la derecha tuvo un buen día.
+            </p>
+            <div class="card-code">
+              <span class="fn">partido</span>.<span class="fn">start</span>();<br>
+              <span class="cmt">// TODO: aprender a rematarla con la izquierda</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 05 LLAMADAS -->
+      <article class="card c5" id="s5">
+        <div class="card-inner">
+          <div class="card-icon-col">
+            <div class="icon-bubble">📞</div>
+          </div>
+          <div class="card-content">
+            <div class="card-meta">
+              <span class="card-num">#05</span>
+              <span class="card-tag">lore drop</span>
+            </div>
+            <h2 class="card-title">Llamadas con los Amigos</h2>
+            <p class="card-desc">
+              Empezamos hablando de algo importante y terminamos en el tema más absurdo
+              del mundo, como siempre. <em>Dos horas sin darnos cuenta.</em> El chat de
+              voz se convirtió en nuestro cuartel general: pláticas, risas, teorías
+              random y planes que nunca se van a concretar pero igual se disfrutan plantear.
+              Lo mejor de las vacas, sin duda.
+            </p>
+            <div class="card-code">
+              <span class="cmt">// duración promedio de llamada</span><br>
+              <span class="kw">const</span> estimated <span class="kw">=</span> <span class="str">"30min"</span>;<br>
+              <span class="kw">const</span> actual    <span class="kw">=</span> <span class="str">"3h 47min"</span>; <span class="cmt">// siempre</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>hecho con <span>♥</span> y demasiado tiempo libre &nbsp;·&nbsp; Tokyo Night Theme</p>
+  </footer>
+
+</body>
+</html>
